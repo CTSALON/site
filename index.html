@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Crown Theory — Anchorage, Alaska</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+  <style>
+/* =============================================
+   CROWN THEORY — style.css
+   Anchorage, Alaska · Opening 2026
+   ============================================= */
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --black:      #0a0a0a;
+  --off-black:  #0f0f0f;
+  --white:      #f5f3f0;
+  --off-white:  #eceae6;
+  --grey:       #888;
+  --light-grey: #d4d0cc;
+  --dark-grey:  #1e1e1e;
+  --gold:       #c9a96e;
+  --transition: 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 300;
+  cursor: none;
+  overflow-x: hidden;
+}
+
+/* ── LOADER ───────────────────────────────── */
+#loader {
+  position: fixed;
+  inset: 0;
+  background: var(--black);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+.loader-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--white);
+  animation: loaderPulse 1.5s ease infinite;
+}
+.loader-bar {
+  width: 120px;
+  height: 1px;
+  background: var(--dark-grey);
+  position: relative;
+  overflow: hidden;
+}
+.loader-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  animation: loaderFill 1.6s ease forwards;
+}
+
+/* ── CUSTOM CURSOR ────────────────────────── */
+#cursor {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  background: var(--white);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s, background 0.3s;
+}
+#cursor-ring {
+  position: fixed;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(245, 243, 240, 0.4);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s, border-color 0.3s;
+}
+body.hovering #cursor       { width: 6px; height: 6px; background: var(--gold); }
+body.hovering #cursor-ring  { width: 52px; height: 52px; border-color: var(--gold); }
+
+/* ── NAVIGATION ───────────────────────────── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 60px;
+  transition: background 0.4s ease, border-color 0.4s ease, backdrop-filter 0.4s ease;
+}
+nav.scrolled {
+  background: rgba(10, 10, 10, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--dark-grey);
+}
+.nav-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--white);
+  text-decoration: none;
+}
+.nav-links {
+  display: flex;
+  gap: 42px;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--white);
+  text-decoration: none;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 300;
+  position: relative;
+  padding-bottom: 2px;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 0; height: 1px;
+  background: var(--white);
+  transition: width var(--transition);
+}
+.nav-links a:hover::after { width: 100%; }
+
+/* burger */
+.nav-burger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  background: none;
+  border: none;
+  cursor: none;
+  padding: 4px;
+}
+.nav-burger span {
+  display: block;
+  width: 24px; height: 1px;
+  background: var(--white);
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.nav-burger.open span:first-child { transform: translateY(4px) rotate(45deg); }
+.nav-burger.open span:last-child  { transform: translateY(-4px) rotate(-45deg); }
+
+/* mobile menu */
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  background: var(--black);
+  z-index: 99;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+.mobile-menu.open {
+  opacity: 1;
+  visibility: visible;
+}
+.mobile-menu ul {
+  list-style: none;
+  text-align: center;
+}
+.mobile-menu ul li { margin-bottom: 40px; }
+.mobile-menu ul li a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3rem;
+  font-weight: 300;
+  letter-spacing: 0.05em;
+  color: var(--white);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+.mobile-menu ul li a:hover { color: var(--gold); }
+
+/* ── IMAGE PLACEHOLDER ────────────────────── */
+.img-placeholder {
+  width: 100%; height: 100%;
+  background: #111;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.img-placeholder span {
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #333;
+}
+.team-ph {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+/* ── HERO ─────────────────────────────────── */
+#hero {
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  overflow: hidden;
+}
+.hero-left {
+  background: var(--black);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 60px 80px;
+  position: relative;
+  z-index: 2;
+}
+.hero-eyebrow {
+  font-size: 0.6rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeUp 1s 0.4s forwards;
+}
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(4rem, 7vw, 7.5rem);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  margin-bottom: 36px;
+  opacity: 0;
+  animation: fadeUp 1s 0.6s forwards;
+}
+.hero-title em { font-style: italic; color: var(--light-grey); }
+.hero-desc {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  line-height: 2;
+  color: var(--grey);
+  max-width: 320px;
+  margin-bottom: 48px;
+  opacity: 0;
+  animation: fadeUp 1s 0.8s forwards;
+}
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--white);
+  text-decoration: none;
+  border-bottom: 1px solid var(--gold);
+  padding-bottom: 8px;
+  width: fit-content;
+  opacity: 0;
+  animation: fadeUp 1s 1s forwards;
+  transition: gap var(--transition), color var(--transition);
+}
+.hero-cta:hover { gap: 28px; color: var(--gold); }
+.hero-cta-arrow { font-size: 1rem; }
+
+.hero-right {
+  position: relative;
+  overflow: hidden;
+}
+.hero-right img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  animation: heroImg 1.4s 0.2s forwards;
+  transition: transform 8s ease;
+}
+.hero-right:hover img { transform: scale(1.04); }
+.hero-right > .img-placeholder {
+  position: absolute;
+  inset: 0;
+}
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, var(--black) 0%, transparent 30%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.scroll-indicator {
+  position: absolute;
+  bottom: 40px; right: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.55rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--grey);
+  z-index: 10;
+  opacity: 0;
+  animation: fadeIn 1s 1.4s forwards;
+}
+.scroll-line {
+  width: 1px; height: 60px;
+  background: linear-gradient(to bottom, transparent, var(--grey));
+  animation: scrollPulse 2s 1.4s infinite;
+}
+
+/* ── MARQUEE ──────────────────────────────── */
+.marquee-section {
+  border-top: 1px solid var(--dark-grey);
+  border-bottom: 1px solid var(--dark-grey);
+  overflow: hidden;
+  padding: 20px 0;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 26s linear infinite;
+}
+.marquee-item {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 0 40px;
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--grey);
+  white-space: nowrap;
+}
+.marquee-dot {
+  width: 4px; height: 4px;
+  background: var(--gold);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── ABOUT ────────────────────────────────── */
+#about {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 85vh;
+}
+.about-images {
+  position: relative;
+  overflow: hidden;
+}
+.about-images img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform var(--transition);
+}
+.about-images:hover img { transform: scale(1.03); }
+.about-content {
+  background: var(--white);
+  color: var(--black);
+  padding: 100px 70px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.section-label {
+  font-size: 0.58rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 28px;
+}
+.about-content h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.8rem, 4vw, 4.5rem);
+  font-weight: 300;
+  line-height: 1.1;
+  margin-bottom: 36px;
+}
+.about-content h2 em { font-style: italic; }
+.about-content p {
+  font-size: 0.75rem;
+  line-height: 2.2;
+  color: #444;
+  max-width: 420px;
+  margin-bottom: 20px;
+}
+.about-divider {
+  width: 50px; height: 1px;
+  background: var(--gold);
+  margin: 36px 0;
+}
+.about-stats { display: flex; gap: 48px; }
+.stat-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3rem;
+  font-weight: 300;
+  color: var(--black);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #888;
+  margin-top: 6px;
+}
+
+/* ── SERVICES ─────────────────────────────── */
+#services {
+  background: var(--black);
+  padding: 120px 60px;
+}
+.services-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 80px;
+  border-bottom: 1px solid var(--dark-grey);
+  padding-bottom: 40px;
+}
+.services-header h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3rem, 5vw, 5.5rem);
+  font-weight: 300;
+  line-height: 1;
+}
+.services-header h2 em { font-style: italic; color: var(--light-grey); }
+.services-header p {
+  max-width: 240px;
+  font-size: 0.68rem;
+  line-height: 2;
+  color: var(--grey);
+  text-align: right;
+}
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--dark-grey);
+}
+.service-card {
+  background: var(--black);
+  padding: 52px 40px;
+  position: relative;
+  overflow: hidden;
+}
+.service-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--white);
+  transform: translateY(100%);
+  transition: transform var(--transition);
+  z-index: 0;
+}
+.service-card:hover::before { transform: translateY(0); }
+.service-card > * { position: relative; z-index: 1; }
+.service-card:hover .service-num,
+.service-card:hover .service-name,
+.service-card:hover .service-desc,
+.service-card:hover .service-price { color: var(--black); }
+.service-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.85rem;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  margin-bottom: 28px;
+  transition: color var(--transition);
+}
+.service-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.9rem;
+  font-weight: 300;
+  margin-bottom: 18px;
+  transition: color var(--transition);
+}
+.service-desc {
+  font-size: 0.68rem;
+  line-height: 2;
+  color: var(--grey);
+  margin-bottom: 32px;
+  transition: color var(--transition);
+}
+.service-price {
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  color: var(--light-grey);
+  transition: color var(--transition);
+}
+
+/* ── GALLERY ──────────────────────────────── */
+#gallery {
+  background: var(--black);
+  padding: 0 0 120px;
+}
+.gallery-header {
+  padding: 80px 60px 60px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.gallery-header h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.5rem, 4vw, 4.5rem);
+  font-weight: 300;
+  line-height: 1;
+}
+.gallery-header h2 em { font-style: italic; }
+.gallery-nav { display: flex; gap: 12px; }
+.gallery-btn {
+  width: 52px; height: 52px;
+  border: 1px solid #2e2e2e;
+  background: transparent;
+  color: var(--white);
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: none;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+.gallery-btn:hover {
+  background: var(--white);
+  color: var(--black);
+  border-color: var(--white);
+}
+.gallery-track-wrap {
+  overflow: hidden;
+  padding: 0 60px;
+}
+.gallery-track {
+  display: flex;
+  gap: 20px;
+  transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.gallery-slide {
+  flex: 0 0 calc(33.333% - 14px);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  position: relative;
+}
+.gallery-slide img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.7s ease;
+}
+.gallery-slide:hover img { transform: scale(1.06); }
+.gallery-slide .img-placeholder { position: absolute; inset: 0; }
+.gallery-slide-label {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 30px 24px 24px;
+  background: linear-gradient(to top, rgba(0,0,0,0.75), transparent);
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity var(--transition);
+  z-index: 1;
+}
+.gallery-slide:hover .gallery-slide-label { opacity: 1; }
+
+/* ── TEAM ─────────────────────────────────── */
+#team {
+  background: var(--white);
+  color: var(--black);
+  padding: 120px 60px;
+}
+.team-header { margin-bottom: 80px; }
+.team-header h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.8rem, 4.5vw, 5rem);
+  font-weight: 300;
+  line-height: 1;
+}
+.team-header h2 em { font-style: italic; }
+.team-header .section-label { color: var(--gold); }
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+}
+.team-card {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+}
+.team-card img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.7s ease;
+  filter: grayscale(20%);
+}
+.team-card:hover img {
+  transform: scale(1.04);
+  filter: grayscale(0%);
+}
+.team-info {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 28px 24px 24px;
+  background: linear-gradient(to top, rgba(0,0,0,0.82), transparent);
+  color: var(--white);
+  transform: translateY(8px);
+  transition: transform var(--transition);
+  z-index: 2;
+}
+.team-card:hover .team-info { transform: translateY(0); }
+.team-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem;
+  font-weight: 300;
+}
+.team-role {
+  font-size: 0.55rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-top: 4px;
+}
+
+/* ── CONTACT ──────────────────────────────── */
+#contact {
+  background: var(--black);
+  padding: 120px 60px;
+}
+.contact-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 100px;
+  align-items: start;
+}
+.contact-left h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3rem, 4.5vw, 5rem);
+  font-weight: 300;
+  line-height: 1;
+  margin-bottom: 48px;
+}
+.contact-left h2 em { font-style: italic; color: var(--light-grey); }
+.contact-details { display: flex; flex-direction: column; gap: 24px; }
+.contact-item { display: flex; gap: 28px; align-items: flex-start; }
+.c-label {
+  font-size: 0.55rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold);
+  min-width: 72px;
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+.c-value {
+  font-size: 0.72rem;
+  line-height: 1.9;
+  color: var(--light-grey);
+}
+.c-value a {
+  color: var(--light-grey);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+.c-value a:hover { color: var(--white); }
+
+/* instagram block */
+.ig-block {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border: 1px solid var(--dark-grey);
+  padding: 32px 28px;
+  text-decoration: none;
+  color: var(--white);
+  transition: border-color var(--transition), background var(--transition);
+  margin-bottom: 48px;
+}
+.ig-block:hover {
+  border-color: var(--white);
+  background: #111;
+}
+.ig-icon {
+  width: 44px; height: 44px;
+  flex-shrink: 0;
+  color: var(--gold);
+}
+.ig-icon svg { width: 100%; height: 100%; }
+.ig-text { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.ig-handle {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.35rem;
+  font-weight: 300;
+  letter-spacing: 0.05em;
+}
+.ig-sub {
+  font-size: 0.58rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.ig-arrow {
+  font-size: 1.2rem;
+  color: var(--grey);
+  transition: color var(--transition), transform var(--transition);
+}
+.ig-block:hover .ig-arrow {
+  color: var(--white);
+  transform: translateX(6px);
+}
+
+.contact-quote {
+  padding-left: 24px;
+  border-left: 1px solid var(--dark-grey);
+}
+.contact-quote p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem;
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--light-grey);
+  margin-bottom: 12px;
+}
+.contact-quote span {
+  font-size: 0.58rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* ── FOOTER ───────────────────────────────── */
+footer {
+  background: #050505;
+  border-top: 1px solid var(--dark-grey);
+  padding: 48px 60px 36px;
+}
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+.footer-sub {
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.footer-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.footer-ig {
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--white);
+  text-decoration: none;
+  border-bottom: 1px solid var(--gold);
+  padding-bottom: 3px;
+  transition: color var(--transition);
+}
+.footer-ig:hover { color: var(--gold); }
+.footer-copy {
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  color: #3a3a3a;
+}
+
+/* ── SCROLL REVEAL ────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+.reveal.visible        { opacity: 1; transform: translateY(0); }
+.reveal-delay-1        { transition-delay: 0.1s; }
+.reveal-delay-2        { transition-delay: 0.22s; }
+.reveal-delay-3        { transition-delay: 0.38s; }
+
+/* ── KEYFRAME ANIMATIONS ──────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; } to { opacity: 1; }
+}
+@keyframes heroImg {
+  from { opacity: 0; transform: scale(1.06); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes marqueeScroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(1); }
+  50%       { opacity: 1;   transform: scaleY(1.15); }
+}
+@keyframes loaderPulse {
+  0%, 100% { opacity: 0.4; }
+  50%       { opacity: 1; }
+}
+@keyframes loaderFill {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(0); }
+}
+
+/* ── RESPONSIVE ───────────────────────────── */
+@media (max-width: 1024px) {
+  .team-grid { grid-template-columns: repeat(2, 1fr); }
+  .services-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 800px) {
+  body { cursor: auto; }
+  #cursor, #cursor-ring { display: none; }
+
+  nav { padding: 22px 24px; }
+  .nav-links { display: none; }
+  .nav-burger { display: flex; }
+
+  #hero { grid-template-columns: 1fr; }
+  .hero-left { padding: 0 28px 64px; justify-content: flex-end; }
+  .hero-right { position: absolute; inset: 0; z-index: 0; }
+  .hero-right img { opacity: 0.35; animation: none; opacity: 0.3; }
+  .hero-overlay { background: linear-gradient(to right, var(--black) 50%, transparent); }
+  .scroll-indicator { right: 24px; bottom: 28px; }
+
+  #about { grid-template-columns: 1fr; }
+  .about-images { height: 55vw; min-height: 280px; }
+  .about-content { padding: 60px 28px; }
+
+  #services { padding: 80px 28px; }
+  .services-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .services-header p { text-align: left; }
+  .services-grid { grid-template-columns: 1fr; }
+
+  .gallery-header { padding: 60px 24px 40px; flex-direction: column; align-items: flex-start; gap: 24px; }
+  .gallery-track-wrap { padding: 0 24px; }
+  .gallery-slide { flex: 0 0 80%; }
+
+  #team { padding: 80px 24px; }
+  .team-grid { grid-template-columns: repeat(2, 1fr); }
+
+  #contact { padding: 80px 28px; }
+  .contact-inner { grid-template-columns: 1fr; gap: 60px; }
+
+  footer { padding: 40px 28px 28px; }
+  .footer-inner { flex-direction: column; align-items: flex-start; gap: 24px; }
+  .footer-right { align-items: flex-start; }
+}
+
+@media (max-width: 480px) {
+  .hero-title { font-size: clamp(3.2rem, 14vw, 5rem); }
+  .services-grid { grid-template-columns: 1fr; }
+  .team-grid { grid-template-columns: 1fr 1fr; }
+  .about-stats { gap: 28px; }
+}
+
+</style>
+</head>
+<body>
+
+  <!-- LOADER -->
+  <div id="loader">
+    <div class="loader-logo">Crown Theory</div>
+    <div class="loader-bar"></div>
+  </div>
+
+  <!-- CURSOR -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <a href="#hero" class="nav-logo">Crown Theory</a>
+    <ul class="nav-links">
+      <li><a href="#about">Studio</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#team">Team</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="nav-burger" id="navBurger" aria-label="Menu">
+      <span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <ul>
+      <li><a href="#about" class="mob-link">Studio</a></li>
+      <li><a href="#services" class="mob-link">Services</a></li>
+      <li><a href="#gallery" class="mob-link">Gallery</a></li>
+      <li><a href="#team" class="mob-link">Team</a></li>
+      <li><a href="#contact" class="mob-link">Contact</a></li>
+    </ul>
+  </div>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-left">
+      <p class="hero-eyebrow">Opening 2026 &nbsp;·&nbsp; Anchorage, Alaska</p>
+      <h1 class="hero-title">Hair <em>is</em><br>your<br>crown.</h1>
+      <p class="hero-desc">A sanctuary of precision and artistry, arriving in Anchorage. Where the wilderness meets the refined.</p>
+      <a href="#contact" class="hero-cta">
+        Get in touch <span class="hero-cta-arrow">&#8594;</span>
+      </a>
+    </div>
+    <div class="hero-right">
+      <div class="hero-overlay"></div>
+      <!-- REPLACE src WITH YOUR PHOTO -->
+      <img src="YOUR_HERO_PHOTO.jpg" alt="Crown Theory Salon"
+           onerror="this.style.display='none'; document.getElementById('heroPlaceholder').style.display='flex';" />
+      <div class="img-placeholder" id="heroPlaceholder" style="display:none;">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>Add your hero photo here</span>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-section">
+    <div class="marquee-track" id="marqueeTrack">
+      <div class="marquee-item"><div class="marquee-dot"></div>Precision Cuts</div>
+      <div class="marquee-item"><div class="marquee-dot"></div>Colour Artistry</div>
+      <div class="marquee-item"><div class="marquee-dot"></div>Bridal &amp; Editorial</div>
+      <div class="marquee-item"><div class="marquee-dot"></div>Keratin Treatments</div>
+      <div class="marquee-item"><div class="marquee-dot"></div>Scalp Rituals</div>
+      <div class="marquee-item"><div class="marquee-dot"></div>Balayage &amp; Highlights</div>
+      <div class="marquee-item"><div class="marquee-dot"></div>Extensions</div>
+      <div class="marquee-item"><div class="marquee-dot"></div>Anchorage, Alaska</div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-images">
+      <!-- REPLACE src WITH YOUR PHOTO -->
+      <img src="YOUR_ABOUT_PHOTO.jpg" alt="Crown Theory interior"
+           onerror="this.style.display='none'; document.getElementById('aboutPlaceholder').style.display='flex';" />
+      <div class="img-placeholder" id="aboutPlaceholder" style="position:absolute;inset:0;display:none;">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>Add your salon interior photo</span>
+      </div>
+    </div>
+    <div class="about-content">
+      <div class="section-label reveal">Our Philosophy</div>
+      <h2 class="reveal reveal-delay-1">Where craft<br>meets <em>identity.</em></h2>
+      <p class="reveal reveal-delay-2">Crown Theory was born from a singular belief: every head of hair tells a story. Our stylists bring world-class training to Anchorage — a city as bold, wild, and uncompromising as the work we create.</p>
+      <p class="reveal reveal-delay-2">We do not rush. We do not compromise. We listen, envision, and create.</p>
+      <div class="about-divider reveal reveal-delay-3"></div>
+      <div class="about-stats">
+        <div class="reveal reveal-delay-1">
+          <div class="stat-num">2026</div>
+          <div class="stat-label">Opening Year</div>
+        </div>
+        <div class="reveal reveal-delay-2">
+          <div class="stat-num">ANC</div>
+          <div class="stat-label">Anchorage, AK</div>
+        </div>
+        <div class="reveal reveal-delay-3">
+          <div class="stat-num">1&#176;</div>
+          <div class="stat-label">Of Its Kind</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="services-header">
+      <h2 class="reveal">Our <em>Services</em></h2>
+      <p class="reveal">Every service is a ceremony.<br>Every result, a statement.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-num">01</div>
+        <div class="service-name">The Signature Cut</div>
+        <div class="service-desc">A thorough consultation followed by a bespoke cut tailored to your bone structure, lifestyle, and vision. Includes wash, condition, and finish.</div>
+        <div class="service-price">From $145</div>
+      </div>
+      <div class="service-card reveal reveal-delay-1">
+        <div class="service-num">02</div>
+        <div class="service-name">Colour Architecture</div>
+        <div class="service-desc">Full colour, highlights, balayage, and toning services. We work with luxury pigments to achieve depth, dimension, and longevity.</div>
+        <div class="service-price">From $220</div>
+      </div>
+      <div class="service-card reveal reveal-delay-2">
+        <div class="service-num">03</div>
+        <div class="service-name">The Crown Ritual</div>
+        <div class="service-desc">Our signature full-service experience: cut, colour, scalp treatment, and a restorative mask. The ultimate expression of self-care.</div>
+        <div class="service-price">From $380</div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-num">04</div>
+        <div class="service-name">Keratin &amp; Smoothing</div>
+        <div class="service-desc">Frizz elimination and long-lasting smoothing treatments using only the finest formulations. Results that last up to five months.</div>
+        <div class="service-price">From $290</div>
+      </div>
+      <div class="service-card reveal reveal-delay-1">
+        <div class="service-num">05</div>
+        <div class="service-name">Bridal &amp; Editorial</div>
+        <div class="service-desc">Trial sessions and day-of styling for brides, runway, and editorial shoots. Inquire for full packages and availability.</div>
+        <div class="service-price">From $350</div>
+      </div>
+      <div class="service-card reveal reveal-delay-2">
+        <div class="service-num">06</div>
+        <div class="service-name">Extensions</div>
+        <div class="service-desc">Premium tape-in, hand-tied weft, and fusion extensions using ethically sourced hair. Natural, seamless, and long-lasting.</div>
+        <div class="service-price">From $600</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery">
+    <div class="gallery-header">
+      <div>
+        <div class="section-label reveal">Our Work</div>
+        <h2 class="reveal reveal-delay-1">The <em>Gallery</em></h2>
+      </div>
+      <div class="gallery-nav">
+        <button class="gallery-btn" id="galleryPrev">&#8592;</button>
+        <button class="gallery-btn" id="galleryNext">&#8594;</button>
+      </div>
+    </div>
+    <div class="gallery-track-wrap">
+      <div class="gallery-track" id="galleryTrack">
+        <div class="gallery-slide">
+          <img src="YOUR_GALLERY_1.jpg" alt="Precision Cut" onerror="this.parentElement.innerHTML='<div class=img-placeholder><span>Photo 1</span></div>'"/>
+          <div class="gallery-slide-label">Precision Cut</div>
+        </div>
+        <div class="gallery-slide">
+          <img src="YOUR_GALLERY_2.jpg" alt="Balayage" onerror="this.parentElement.innerHTML='<div class=img-placeholder><span>Photo 2</span></div>'"/>
+          <div class="gallery-slide-label">Balayage</div>
+        </div>
+        <div class="gallery-slide">
+          <img src="YOUR_GALLERY_3.jpg" alt="Colour" onerror="this.parentElement.innerHTML='<div class=img-placeholder><span>Photo 3</span></div>'"/>
+          <div class="gallery-slide-label">Colour Architecture</div>
+        </div>
+        <div class="gallery-slide">
+          <img src="YOUR_GALLERY_4.jpg" alt="Bridal" onerror="this.parentElement.innerHTML='<div class=img-placeholder><span>Photo 4</span></div>'"/>
+          <div class="gallery-slide-label">Bridal Styling</div>
+        </div>
+        <div class="gallery-slide">
+          <img src="YOUR_GALLERY_5.jpg" alt="Extensions" onerror="this.parentElement.innerHTML='<div class=img-placeholder><span>Photo 5</span></div>'"/>
+          <div class="gallery-slide-label">Extensions</div>
+        </div>
+        <div class="gallery-slide">
+          <img src="YOUR_GALLERY_6.jpg" alt="Crown Ritual" onerror="this.parentElement.innerHTML='<div class=img-placeholder><span>Photo 6</span></div>'"/>
+          <div class="gallery-slide-label">The Crown Ritual</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="team">
+    <div class="team-header reveal">
+      <div class="section-label">The Artists</div>
+      <h2>Meet the <em>team</em></h2>
+    </div>
+    <div class="team-grid">
+      <div class="team-card reveal">
+        <img src="YOUR_TEAM_1.jpg" alt="Stylist"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="img-placeholder team-ph">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2e2e2e" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span>Stylist Photo</span>
+        </div>
+        <div class="team-info">
+          <div class="team-name">Amara Soleil</div>
+          <div class="team-role">Creative Director</div>
+        </div>
+      </div>
+      <div class="team-card reveal reveal-delay-1">
+        <img src="YOUR_TEAM_2.jpg" alt="Stylist"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="img-placeholder team-ph">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2e2e2e" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span>Stylist Photo</span>
+        </div>
+        <div class="team-info">
+          <div class="team-name">Julien Marais</div>
+          <div class="team-role">Senior Colourist</div>
+        </div>
+      </div>
+      <div class="team-card reveal reveal-delay-2">
+        <img src="YOUR_TEAM_3.jpg" alt="Stylist"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="img-placeholder team-ph">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2e2e2e" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span>Stylist Photo</span>
+        </div>
+        <div class="team-info">
+          <div class="team-name">Valentina Cruz</div>
+          <div class="team-role">Master Stylist</div>
+        </div>
+      </div>
+      <div class="team-card reveal reveal-delay-3">
+        <img src="YOUR_TEAM_4.jpg" alt="Stylist"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="img-placeholder team-ph">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2e2e2e" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span>Stylist Photo</span>
+        </div>
+        <div class="team-info">
+          <div class="team-name">Nadia Bloom</div>
+          <div class="team-role">Extension Specialist</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="contact-inner">
+      <div class="contact-left reveal">
+        <div class="section-label">Find Us</div>
+        <h2>Come <em>visit.</em></h2>
+        <div class="contact-details">
+          <div class="contact-item">
+            <span class="c-label">Opening</span>
+            <span class="c-value">2026</span>
+          </div>
+          <div class="contact-item">
+            <span class="c-label">Location</span>
+            <span class="c-value">Anchorage, Alaska</span>
+          </div>
+          <div class="contact-item">
+            <span class="c-label">Hours</span>
+            <span class="c-value">Tue &#8211; Sat: 9am &#8211; 7pm<br>Sun: 10am &#8211; 5pm</span>
+          </div>
+          <div class="contact-item">
+            <span class="c-label">Email</span>
+            <span class="c-value"><a href="mailto:hello@crowntheory.com">hello@crowntheory.com</a></span>
+          </div>
+          <div class="contact-item">
+            <span class="c-label">Phone</span>
+            <span class="c-value"><a href="tel:+19070000000">+1 (907) 000-0000</a></span>
+          </div>
+        </div>
+      </div>
+      <div class="contact-right reveal reveal-delay-2">
+        <!-- UPDATE href TO YOUR ACTUAL INSTAGRAM URL -->
+        <a href="https://instagram.com/crowntheory" target="_blank" rel="noopener" class="ig-block">
+          <div class="ig-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+              <circle cx="12" cy="12" r="4.5"/>
+              <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/>
+            </svg>
+          </div>
+          <div class="ig-text">
+            <span class="ig-handle">@crowntheory</span>
+            <span class="ig-sub">Follow our journey on Instagram</span>
+          </div>
+          <span class="ig-arrow">&#8594;</span>
+        </a>
+        <div class="contact-quote">
+          <p>&#8220;Your hair is a statement before you ever speak.&#8221;</p>
+          <span>&#8212; Crown Theory</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-left">
+        <p class="footer-brand">Crown Theory</p>
+        <p class="footer-sub">Anchorage, Alaska &nbsp;&#183;&nbsp; Opening 2026</p>
+      </div>
+      <div class="footer-right">
+        <!-- UPDATE href TO YOUR ACTUAL INSTAGRAM URL -->
+        <a href="https://instagram.com/crowntheory" target="_blank" rel="noopener" class="footer-ig">Instagram</a>
+        <p class="footer-copy">&#169; 2026 Crown Theory. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+/* =============================================
+   CROWN THEORY — script.js
+   Anchorage, Alaska · Opening 2026
+   ============================================= */
+
+document.addEventListener('DOMContentLoaded', () => {
+
+  // ── PAGE LOADER ──────────────────────────────
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('hidden');
+    }, 1900);
+  });
+
+  // ── CUSTOM CURSOR ─────────────────────────────
+  const cursor = document.getElementById('cursor');
+  const ring   = document.getElementById('cursor-ring');
+
+  if (cursor && ring) {
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', (e) => {
+      mx = e.clientX;
+      my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top  = my + 'px';
+    });
+
+    function animateRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    const hoverTargets = document.querySelectorAll(
+      'a, button, .service-card, .gallery-slide, .team-card, .ig-block'
+    );
+    hoverTargets.forEach((el) => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+    });
+  }
+
+  // ── NAV: SCROLL SOLID + BURGER ────────────────
+  const nav       = document.getElementById('nav');
+  const burger    = document.getElementById('navBurger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const mobLinks  = document.querySelectorAll('.mob-link');
+
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) {
+      nav.classList.add('scrolled');
+    } else {
+      nav.classList.remove('scrolled');
+    }
+  });
+
+  function toggleMenu() {
+    burger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+    document.body.style.overflow =
+      mobileMenu.classList.contains('open') ? 'hidden' : '';
+  }
+
+  burger.addEventListener('click', toggleMenu);
+
+  mobLinks.forEach((link) => {
+    link.addEventListener('click', () => {
+      burger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+
+  // ── MARQUEE: DUPLICATE FOR SEAMLESS LOOP ──────
+  const marqueeTrack = document.getElementById('marqueeTrack');
+  if (marqueeTrack) {
+    marqueeTrack.innerHTML += marqueeTrack.innerHTML;
+  }
+
+  // ── SCROLL REVEAL ─────────────────────────────
+  const reveals = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    },
+    { threshold: 0.1 }
+  );
+  reveals.forEach((el) => revealObserver.observe(el));
+
+  // ── GALLERY SLIDER ────────────────────────────
+  const galleryTrack = document.getElementById('galleryTrack');
+  const prevBtn      = document.getElementById('galleryPrev');
+  const nextBtn      = document.getElementById('galleryNext');
+
+  if (galleryTrack && prevBtn && nextBtn) {
+    const slides = galleryTrack.querySelectorAll('.gallery-slide');
+    let current  = 0;
+
+    function visibleCount() {
+      return window.innerWidth < 700 ? 1 : 3;
+    }
+
+    function slideWidth() {
+      if (!slides[0]) return 0;
+      return slides[0].offsetWidth + 20; // gap = 20px
+    }
+
+    function updateGallery() {
+      galleryTrack.style.transform = `translateX(-${current * slideWidth()}px)`;
+    }
+
+    nextBtn.addEventListener('click', () => {
+      const max = slides.length - visibleCount();
+      current = Math.min(current + 1, max);
+      updateGallery();
+    });
+
+    prevBtn.addEventListener('click', () => {
+      current = Math.max(current - 1, 0);
+      updateGallery();
+    });
+
+    // Recalculate on resize
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        // Clamp to valid index after resize
+        const max = slides.length - visibleCount();
+        current = Math.min(current, Math.max(max, 0));
+        updateGallery();
+      }, 150);
+    });
+  }
+
+  // ── ACTIVE NAV LINK ON SCROLL ─────────────────
+  const sections   = document.querySelectorAll('section[id], div[id]');
+  const navAnchors = document.querySelectorAll('.nav-links a');
+
+  const sectionObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          navAnchors.forEach((a) => {
+            a.style.opacity = a.getAttribute('href') === `#${id}` ? '1' : '0.5';
+          });
+        }
+      });
+    },
+    { threshold: 0.4 }
+  );
+
+  sections.forEach((sec) => sectionObserver.observe(sec));
+
+  // Reset opacity when no section is highlighted
+  window.addEventListener('scroll', () => {
+    if (window.scrollY < 100) {
+      navAnchors.forEach((a) => (a.style.opacity = '1'));
+    }
+  });
+
+});
+
+</script>
+</body>
+</html>
