@@ -38,7 +38,6 @@ body {
   color: var(--white);
   font-family: 'Montserrat', sans-serif;
   font-weight: 300;
-  cursor: none;
   overflow-x: hidden;
 }
 
@@ -82,31 +81,7 @@ body {
   animation: loaderFill 1.6s ease forwards;
 }
 
-/* ── CUSTOM CURSOR ────────────────────────── */
-#cursor {
-  position: fixed;
-  width: 10px;
-  height: 10px;
-  background: var(--white);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 9999;
-  transform: translate(-50%, -50%);
-  transition: width 0.3s, height 0.3s, background 0.3s;
-}
-#cursor-ring {
-  position: fixed;
-  width: 36px;
-  height: 36px;
-  border: 1px solid rgba(245, 243, 240, 0.4);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 9998;
-  transform: translate(-50%, -50%);
-  transition: width 0.3s, height 0.3s, border-color 0.3s;
-}
-body.hovering #cursor       { width: 6px; height: 6px; background: var(--gold); }
-body.hovering #cursor-ring  { width: 52px; height: 52px; border-color: var(--gold); }
+
 
 /* ── NAVIGATION ───────────────────────────── */
 nav {
@@ -167,7 +142,6 @@ nav.scrolled {
   gap: 7px;
   background: none;
   border: none;
-  cursor: none;
   padding: 4px;
 }
 .nav-burger span {
@@ -346,35 +320,43 @@ nav.scrolled {
   animation: scrollPulse 2s 1.4s infinite;
 }
 
-/* ── MARQUEE ──────────────────────────────── */
-.marquee-section {
+/* ── FADE CYCLE ───────────────────────────── */
+.fade-cycle-section {
   border-top: 1px solid var(--dark-grey);
   border-bottom: 1px solid var(--dark-grey);
-  overflow: hidden;
-  padding: 20px 0;
-}
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marqueeScroll 26s linear infinite;
-}
-.marquee-item {
+  padding: 22px 60px;
   display: flex;
   align-items: center;
-  gap: 40px;
-  padding: 0 40px;
-  font-size: 0.6rem;
-  letter-spacing: 0.3em;
+  justify-content: center;
+  min-height: 64px;
+}
+.fade-cycle-wrap {
+  position: relative;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fade-cycle-item {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  font-size: 1.05rem;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--grey);
+  color: var(--light-grey);
   white-space: nowrap;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-style: italic;
 }
-.marquee-dot {
-  width: 4px; height: 4px;
-  background: var(--gold);
-  border-radius: 50%;
-  flex-shrink: 0;
+.fade-cycle-item.active {
+  opacity: 1;
 }
+
 
 /* ── ABOUT ────────────────────────────────── */
 #about {
@@ -395,8 +377,8 @@ nav.scrolled {
 }
 .about-images:hover img { transform: scale(1.03); }
 .about-content {
-  background: var(--white);
-  color: var(--black);
+  background: #1a1a1a;
+  color: var(--white);
   padding: 100px 70px;
   display: flex;
   flex-direction: column;
@@ -409,18 +391,22 @@ nav.scrolled {
   color: var(--gold);
   margin-bottom: 28px;
 }
+.about-content .section-label {
+  color: var(--gold);
+}
 .about-content h2 {
   font-family: 'Cormorant Garamond', serif;
   font-size: clamp(2.8rem, 4vw, 4.5rem);
   font-weight: 300;
   line-height: 1.1;
   margin-bottom: 36px;
+  color: var(--white);
 }
 .about-content h2 em { font-style: italic; }
 .about-content p {
   font-size: 0.75rem;
   line-height: 2.2;
-  color: #444;
+  color: var(--light-grey);
   max-width: 420px;
   margin-bottom: 20px;
 }
@@ -434,14 +420,14 @@ nav.scrolled {
   font-family: 'Cormorant Garamond', serif;
   font-size: 3rem;
   font-weight: 300;
-  color: var(--black);
+  color: var(--white);
   line-height: 1;
 }
 .stat-label {
   font-size: 0.58rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #888;
+  color: var(--grey);
   margin-top: 6px;
 }
 
@@ -482,49 +468,40 @@ nav.scrolled {
   background: var(--black);
   padding: 52px 40px;
   position: relative;
-  overflow: hidden;
+  transition: background 0.7s ease;
 }
-.service-card::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: var(--white);
-  transform: translateY(100%);
-  transition: transform var(--transition);
-  z-index: 0;
+.service-card:hover {
+  background: #111;
 }
-.service-card:hover::before { transform: translateY(0); }
-.service-card > * { position: relative; z-index: 1; }
-.service-card:hover .service-num,
-.service-card:hover .service-name,
-.service-card:hover .service-desc,
-.service-card:hover .service-price { color: var(--black); }
 .service-num {
   font-family: 'Cormorant Garamond', serif;
   font-size: 0.85rem;
   color: var(--gold);
   letter-spacing: 0.1em;
   margin-bottom: 28px;
-  transition: color var(--transition);
 }
 .service-name {
   font-family: 'Cormorant Garamond', serif;
   font-size: 1.9rem;
   font-weight: 300;
   margin-bottom: 18px;
-  transition: color var(--transition);
+  font-style: normal;
+  transition: font-style 0s, color 0.7s ease;
+}
+.service-card:hover .service-name {
+  font-style: italic;
+  color: var(--light-grey);
 }
 .service-desc {
   font-size: 0.68rem;
   line-height: 2;
   color: var(--grey);
   margin-bottom: 32px;
-  transition: color var(--transition);
 }
 .service-price {
   font-size: 0.7rem;
   letter-spacing: 0.15em;
   color: var(--light-grey);
-  transition: color var(--transition);
 }
 
 /* ── GALLERY ──────────────────────────────── */
@@ -555,7 +532,7 @@ nav.scrolled {
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: none;
+  cursor: pointer;
   transition: background var(--transition), border-color var(--transition), color var(--transition);
 }
 .gallery-btn:hover {
@@ -602,8 +579,8 @@ nav.scrolled {
 
 /* ── TEAM ─────────────────────────────────── */
 #team {
-  background: var(--white);
-  color: var(--black);
+  background: #1a1a1a;
+  color: var(--white);
   padding: 120px 60px;
 }
 .team-header { margin-bottom: 80px; }
@@ -837,10 +814,7 @@ footer {
   from { opacity: 0; transform: scale(1.06); }
   to   { opacity: 1; transform: scale(1); }
 }
-@keyframes marqueeScroll {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
+
 @keyframes scrollPulse {
   0%, 100% { opacity: 0.3; transform: scaleY(1); }
   50%       { opacity: 1;   transform: scaleY(1.15); }
@@ -861,9 +835,6 @@ footer {
 }
 
 @media (max-width: 800px) {
-  body { cursor: auto; }
-  #cursor, #cursor-ring { display: none; }
-
   nav { padding: 22px 24px; }
   .nav-links { display: none; }
   .nav-burger { display: flex; }
@@ -915,10 +886,6 @@ footer {
     <div class="loader-logo">Crown Theory</div>
     <div class="loader-bar"></div>
   </div>
-
-  <!-- CURSOR -->
-  <div id="cursor"></div>
-  <div id="cursor-ring"></div>
 
   <!-- NAV -->
   <nav id="nav">
@@ -972,17 +939,17 @@ footer {
     </div>
   </section>
 
-  <!-- MARQUEE -->
-  <div class="marquee-section">
-    <div class="marquee-track" id="marqueeTrack">
-      <div class="marquee-item"><div class="marquee-dot"></div>Precision Cuts</div>
-      <div class="marquee-item"><div class="marquee-dot"></div>Colour Artistry</div>
-      <div class="marquee-item"><div class="marquee-dot"></div>Bridal &amp; Editorial</div>
-      <div class="marquee-item"><div class="marquee-dot"></div>Keratin Treatments</div>
-      <div class="marquee-item"><div class="marquee-dot"></div>Scalp Rituals</div>
-      <div class="marquee-item"><div class="marquee-dot"></div>Balayage &amp; Highlights</div>
-      <div class="marquee-item"><div class="marquee-dot"></div>Extensions</div>
-      <div class="marquee-item"><div class="marquee-dot"></div>Anchorage, Alaska</div>
+  <!-- FADE CYCLE -->
+  <div class="fade-cycle-section">
+    <div class="fade-cycle-wrap" id="fadeCycleWrap">
+      <div class="fade-cycle-item active">Precision Cuts</div>
+      <div class="fade-cycle-item">Colour Artistry</div>
+      <div class="fade-cycle-item">Bridal &amp; Editorial</div>
+      <div class="fade-cycle-item">Keratin Treatments</div>
+      <div class="fade-cycle-item">Scalp Rituals</div>
+      <div class="fade-cycle-item">Balayage &amp; Highlights</div>
+      <div class="fade-cycle-item">Extensions</div>
+      <div class="fade-cycle-item">Anchorage, Alaska</div>
     </div>
   </div>
 
@@ -1249,37 +1216,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 1900);
   });
 
-  // ── CUSTOM CURSOR ─────────────────────────────
-  const cursor = document.getElementById('cursor');
-  const ring   = document.getElementById('cursor-ring');
 
-  if (cursor && ring) {
-    let mx = 0, my = 0, rx = 0, ry = 0;
-
-    document.addEventListener('mousemove', (e) => {
-      mx = e.clientX;
-      my = e.clientY;
-      cursor.style.left = mx + 'px';
-      cursor.style.top  = my + 'px';
-    });
-
-    function animateRing() {
-      rx += (mx - rx) * 0.12;
-      ry += (my - ry) * 0.12;
-      ring.style.left = rx + 'px';
-      ring.style.top  = ry + 'px';
-      requestAnimationFrame(animateRing);
-    }
-    animateRing();
-
-    const hoverTargets = document.querySelectorAll(
-      'a, button, .service-card, .gallery-slide, .team-card, .ig-block'
-    );
-    hoverTargets.forEach((el) => {
-      el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
-      el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
-    });
-  }
 
   // ── NAV: SCROLL SOLID + BURGER ────────────────
   const nav       = document.getElementById('nav');
@@ -1312,10 +1249,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // ── MARQUEE: DUPLICATE FOR SEAMLESS LOOP ──────
-  const marqueeTrack = document.getElementById('marqueeTrack');
-  if (marqueeTrack) {
-    marqueeTrack.innerHTML += marqueeTrack.innerHTML;
+  // ── FADE CYCLE ────────────────────────────────
+  const fadeItems = document.querySelectorAll('.fade-cycle-item');
+  if (fadeItems.length) {
+    let fadeIndex = 0;
+    setInterval(() => {
+      fadeItems[fadeIndex].classList.remove('active');
+      fadeIndex = (fadeIndex + 1) % fadeItems.length;
+      fadeItems[fadeIndex].classList.add('active');
+    }, 2800);
   }
 
   // ── SCROLL REVEAL ─────────────────────────────
